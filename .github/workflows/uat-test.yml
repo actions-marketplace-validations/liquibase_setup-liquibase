@@ -67,7 +67,7 @@ jobs:
             version: '5.0.0'
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Setup Liquibase
       id: setup-liquibase
@@ -148,10 +148,10 @@ jobs:
     
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Setup Node.js Environment
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: '24'
         cache: 'npm'
@@ -263,6 +263,8 @@ jobs:
         echo "✅ Advanced integration scenarios completed"
     
     - name: Validate Enhanced Logging and Path Transformation
+      env:
+        EXPECTED_VERSION: ${{ inputs.community_version || '5.0.1' }}
       run: |
         echo "=== Enhanced Logging and Path Transformation Validation ==="
         
@@ -270,8 +272,8 @@ jobs:
         PATH_OUTPUT="${{ steps.setup-integration.outputs.liquibase-path }}"
         
         # Validate outputs
-        if [[ "$VERSION_OUTPUT" != *"${{ inputs.community_version || '5.0.1' }}"* ]]; then
-          echo "❌ Version output mismatch: expected ${{ inputs.community_version || '5.0.1' }}, got $VERSION_OUTPUT"
+        if [[ "$VERSION_OUTPUT" != *"$EXPECTED_VERSION"* ]]; then
+          echo "❌ Version output mismatch: expected $EXPECTED_VERSION, got $VERSION_OUTPUT"
           exit 1
         fi
         echo "✅ Version output validated: $VERSION_OUTPUT"
@@ -338,10 +340,10 @@ jobs:
     
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Setup Node.js Environment
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: '24'
         cache: 'npm'
@@ -453,24 +455,16 @@ jobs:
     
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
-    - name: Configure AWS credentials for vault access
-      uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
+    - name: Get the Liquibase license key from vault
+      uses: liquibase/build-logic/.github/actions/setup-aws-vault@2003fece51886ec69cda3df1cb4520b3ceeb2e0c # main
       with:
-        role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-        aws-region: us-east-1
-
-    - name: Get secrets from vault
-      id: vault-secrets
-      uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
-      with:
-        secret-ids: |
-          ,/vault/liquibase
-        parse-json-secrets: true
+        group: pro-license
+        role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
 
     - name: Setup Node.js Environment
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: '24'
         cache: 'npm'
@@ -606,10 +600,10 @@ jobs:
 
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Setup Node.js Environment
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: '24'
         cache: 'npm'
@@ -621,19 +615,17 @@ jobs:
       env:
         NODE_OPTIONS: --max-old-space-size=4096
 
-    - name: Configure AWS credentials for vault access
-      uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
+    - name: Get the Liquibase license key from vault
+      uses: liquibase/build-logic/.github/actions/setup-aws-vault@2003fece51886ec69cda3df1cb4520b3ceeb2e0c # main
       with:
-        role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-        aws-region: us-east-1
+        group: pro-license
+        role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
 
-    - name: Get secrets from vault
-      id: vault-secrets
-      uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
+    - name: Get the prod S3 role ARN from vault
+      uses: liquibase/build-logic/.github/actions/setup-aws-vault@2003fece51886ec69cda3df1cb4520b3ceeb2e0c # main
       with:
-        secret-ids: |
-          ,/vault/liquibase
-        parse-json-secrets: true
+        group: aws-prod-github-oidc-role-arn-liquibase-pro
+        role-arn: ${{ secrets.VAULT_GROUPED_AWS_PROD_GITHUB_OIDC_ROLE_ARN_LIQUIBASE_PRO_ROLE_ARN }}
 
     - name: Check Secure License Availability
       id: check-license
@@ -648,7 +640,7 @@ jobs:
 
     - name: Configure AWS credentials for prod S3 access
       if: steps.check-license.outputs.has_license == 'true'
-      uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
+      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
       with:
         role-to-assume: ${{ env.AWS_PROD_GITHUB_OIDC_ROLE_ARN_LIQUIBASE_PRO }}
         aws-region: us-east-1
@@ -772,10 +764,10 @@ jobs:
     
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     
     - name: Setup Node.js Environment
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: '24'
         cache: 'npm'
@@ -884,24 +876,28 @@ jobs:
     
     steps:
     - name: Generate UAT Test Summary
+      env:
+        TEST_SCOPE: ${{ inputs.test_scope }}
+        COMMUNITY_VERSION: ${{ inputs.community_version }}
+        SECURE_VERSION: ${{ inputs.secure_version }}
       run: |
         echo "# 🧪 UAT Testing Results Summary" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         
         # Add test scope information
-        if [ -n "${{ inputs.test_scope }}" ]; then
-          echo "**Test Scope**: ${{ inputs.test_scope }}" >> $GITHUB_STEP_SUMMARY
+        if [ -n "$TEST_SCOPE" ]; then
+          echo "**Test Scope**: $TEST_SCOPE" >> $GITHUB_STEP_SUMMARY
         else
           echo "**Test Scope**: Scheduled (full)" >> $GITHUB_STEP_SUMMARY
         fi
         
-        if [ -n "${{ inputs.community_version }}" ]; then
-          echo "**Community Version**: ${{ inputs.community_version }}" >> $GITHUB_STEP_SUMMARY
+        if [ -n "$COMMUNITY_VERSION" ]; then
+          echo "**Community Version**: $COMMUNITY_VERSION" >> $GITHUB_STEP_SUMMARY
         else
           echo "**Community Version**: 5.0.1 (default)" >> $GITHUB_STEP_SUMMARY
         fi
-        if [ -n "${{ inputs.secure_version }}" ]; then
-          echo "**Secure Version**: ${{ inputs.secure_version }}" >> $GITHUB_STEP_SUMMARY
+        if [ -n "$SECURE_VERSION" ]; then
+          echo "**Secure Version**: $SECURE_VERSION" >> $GITHUB_STEP_SUMMARY
         else
           echo "**Secure Version**: 5.0.3 (default)" >> $GITHUB_STEP_SUMMARY
         fi

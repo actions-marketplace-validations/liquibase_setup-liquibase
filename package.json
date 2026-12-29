@@ -1,6 +1,6 @@
 {
   "name": "setup-liquibase",
-  "version": "2.0.0",
+  "version": "3.0.1",
   "description": "Set up your GitHub Actions workflow with a specific version of Liquibase",
   "main": "dist/index.js",
   "scripts": {
@@ -27,19 +27,19 @@
   "author": "Liquibase",
   "license": "FSL-1.1-ALv2",
   "dependencies": {
-    "@actions/core": "^2.0.2",
+    "@actions/core": "^2.0.3",
     "@actions/exec": "^2.0.0",
     "@actions/http-client": "^3.0.2",
     "@actions/io": "^2.0.0",
-    "@actions/tool-cache": "^3.0.0",
-    "semver": "^7.7.4"
+    "@actions/tool-cache": "^3.0.1",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.0.0",
     "@eslint/js": "^10.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^25.5.0",
-    "@types/semver": "^7.7.1",
+    "@types/semver": "^7.8.0",
     "@typescript-eslint/eslint-plugin": "^8.57.1",
     "@typescript-eslint/parser": "^8.34.1",
     "@vercel/ncc": "^0.38.4",
